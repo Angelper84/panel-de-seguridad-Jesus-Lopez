@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Ejecutivo | Seguridad de Eventos Margarita</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Backdrop para menú móvil -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
+    <!-- Barra lateral -->
+    <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
+      <div class="brand">
+        <div class="brand-badge">SM</div>
+        <div class="brand-text">
+          <span class="brand-title">Seguridad Margarita</span>
+          <span class="brand-subtitle">Control Operativo</span>
+        </div>
+        <button id="closeMenuBtn" class="icon-btn mobile-only" aria-label="Cerrar menú">
+          ✕
+        </button>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-section="personas-activas">
+          <span class="nav-dot"></span>
+          <span>Personas Activas</span>
+        </button>
+        <button class="nav-item" data-section="eventos">
+          <span class="nav-dot"></span>
+          <span>Eventos</span>
+        </button>
+        <button class="nav-item" data-section="empleados">
+          <span class="nav-dot"></span>
+          <span>Empleados</span>
+        </button>
+        <button class="nav-item" data-section="horarios">
+          <span class="nav-dot"></span>
+          <span>Horarios</span>
+        </button>
+        <button class="nav-item" data-section="nomina">
+          <span class="nav-dot"></span>
+          <span>Nómina</span>
+        </button>
+        <button class="nav-item" data-section="gastos-operativos">
+          <span class="nav-dot"></span>
+          <span>Gastos Operativos</span>
+        </button>
+        <button class="nav-item" data-section="pedidos">
+          <span class="nav-dot"></span>
+          <span>Pedidos</span>
+        </button>
+        <button class="nav-item" data-section="mapa-rondas-qr">
+          <span class="nav-dot"></span>
+          <span>Mapa y Rondas QR</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill">
+          <span class="live-indicator"></span>
+          <span>Guardado local activo</span>
+        </div>
+        <small class="phase-tag">Fase 1 • v1.0</small>
+      </div>
+    </aside>
+
+    <!-- Contenido principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="openMenuBtn" class="icon-btn mobile-only" aria-label="Abrir menú">
+            ☰
+          </button>
+          <div>
+            <h1 id="viewTitle" class="view-title">Personas Activas</h1>
+            <p id="viewSubtitle" class="view-subtitle">
+              Despliegue en tiempo real • Nueva Esparta
+            </p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button id="btnOpenModal" class="btn btn-gold">
+            + Asignar personal
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Vista: Personas Activas -->
+        <section id="view-personas-activas" class="view-section active">
+          <!-- Contadores KPI -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-label">Personal Activo</div>
+              <div id="countActive" class="kpi-value">0</div>
+              <div class="kpi-meta">En servicio operativo</div>
+            </article>
+
+            <article class="kpi-card kpi-cobalt">
+              <div class="kpi-label">En Ronda</div>
+              <div id="countRound" class="kpi-value">0</div>
+              <div class="kpi-meta">Recorrido de perímetro</div>
+            </article>
+
+            <article class="kpi-card kpi-gold">
+              <div class="kpi-label">En Relevo / Pausa</div>
+              <div id="countBreak" class="kpi-value">0</div>
+              <div class="kpi-meta">Descanso o rotación</div>
+            </article>
+          </div>
+
+          <!-- Lista / Tabla de personal -->
+          <section class="panel-card">
+            <div class="panel-header">
+              <div>
+                <h2 class="panel-title">Despliegue actual</h2>
+                <p class="panel-subtitle">
+                  Gestiona el estado de cada efectivo o retíralo del servicio.
+                </p>
+              </div>
+              <div class="panel-actions">
+                <span id="totalBadge" class="badge-counter">0 registros</span>
+              </div>
+            </div>
+
+            <div id="emptyState" class="empty-state">
+              <div class="empty-icon">🛡️</div>
+              <h3>Sin personal asignado</h3>
+              <p>
+                No hay registros activos en este momento. Usa el botón
+                <strong>“+ Asignar personal”</strong> para iniciar el despliegue.
+              </p>
+            </div>
+
+            <div id="tableWrapper" class="table-wrapper hidden">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Cargo / Rol</th>
+                    <th>Evento o Lugar</th>
+                    <th>Puesto / Zona</th>
+                    <th>Inicio</th>
+                    <th>Estado</th>
+                    <th class="text-right">Acciones rápidas</th>
+                  </tr>
+                </thead>
+                <tbody id="personnelTableBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- Vista genérica: Módulo pendiente -->
+        <section id="view-pending" class="view-section">
+          <div class="panel-card pending-card">
+            <div class="pending-badge">Fase siguiente</div>
+            <h2 id="pendingTitle" class="pending-title">Módulo pendiente</h2>
+            <p class="pending-text">
+              Esta sección está reservada en la arquitectura del sistema y se
+              habilitará en una próxima fase de desarrollo.
+            </p>
+            <button id="backToActiveBtn" class="btn btn-cobalt">
+              Volver a Personas Activas
+            </button>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Modal para asignar personal -->
+  <div id="assignModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalTitle">Asignar personal</h2>
+          <p>Registra un efectivo en el despliegue operativo.</p>
+        </div>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Cerrar modal">✕</button>
+      </div>
+
+      <form id="assignForm" class="modal-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="inputName">Nombre completo</label>
+            <input
+              id="inputName"
+              name="name"
+              type="text"
+              placeholder="Ej. Carlos Gómez"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="inputRole">Cargo / Rol</label>
+            <input
+              id="inputRole"
+              name="role"
+              type="text"
+              placeholder="Ej. Supervisor, Escolta, Portero"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="inputEvent">Evento o lugar</label>
+            <input
+              id="inputEvent"
+              name="event"
+              type="text"
+              placeholder="Ej. Concierto Playa El Agua"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="inputZone">Puesto / Zona</label>
+            <input
+              id="inputZone"
+              name="zone"
+              type="text"
+              placeholder="Ej. Acceso VIP, Tarima, Estacionamiento"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="inputStartTime">Hora de inicio</label>
+            <input
+              id="inputStartTime"
+              name="startTime"
+              type="time"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="inputStatus">Estado inicial</label>
+            <select id="inputStatus" name="status" required>
+              <option value="activo">Activo</option>
+              <option value="en_ronda">En ronda</option>
+              <option value="en_relevo">En relevo / pausa</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-ghost">
+            Cancelar
+          </button>
+          <button type="submit" class="btn btn-gold">
+            Guardar asignación
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
