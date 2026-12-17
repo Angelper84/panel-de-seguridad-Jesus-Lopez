@@ -1,983 +1,1010 @@
-(() => {
-  const STORAGE_KEY = "seguridad_margarita_personal_activo_v1";
-  const EVENTS_STORAGE_KEY = "seguridad_margarita_eventos_v1";
-  const COMPANY_STORAGE_KEY = "seguridad_margarita_empresa_v1";
+:root {
+  --bg-navy: #0a1120;
+  --bg-sidebar: #0d1629;
+  --bg-card: #111c33;
+  --bg-card-hover: #162441;
+  --border: #203153;
+  --border-strong: #2d4473;
 
-  const SECTION_META = {
-    "personas-activas": {
-      title: "Personas Activas",
-      subtitle: "Despliegue en tiempo real • Nueva Esparta",
-    },
-    eventos: {
-      title: "Eventos",
-      subtitle: "Gestión comercial y presupuestos • Nueva Esparta",
-    },
-    empleados: {
-      title: "Empleados",
-      subtitle: "Módulo pendiente",
-    },
-    horarios: {
-      title: "Horarios",
-      subtitle: "Módulo pendiente",
-    },
-    nomina: {
-      title: "Nómina",
-      subtitle: "Módulo pendiente",
-    },
-    "gastos-operativos": {
-      title: "Gastos Operativos",
-      subtitle: "Módulo pendiente",
-    },
-    pedidos: {
-      title: "Pedidos",
-      subtitle: "Módulo pendiente",
-    },
-    "mapa-rondas-qr": {
-      title: "Mapa y Rondas QR",
-      subtitle: "Módulo pendiente",
-    },
-  };
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
 
-  const STATUS_LABELS = {
-    activo: "Activo",
-    en_ronda: "En ronda",
-    en_relevo: "En relevo / pausa",
-  };
+  --cobalt: #2563eb;
+  --cobalt-hover: #1d4ed8;
+  --cobalt-soft: rgba(37, 99, 235, 0.16);
 
-  const DEFAULT_POLICIES = [
-    "• Personal uniformado y capacitado para control de accesos, perímetros y atención preventiva.",
-    "• Coordinación previa con la organización del evento para definir zonas críticas y relevos.",
-    "• La reserva efectiva del servicio queda sujeta a confirmación formal y condiciones acordadas.",
-  ].join("\n");
+  --gold: #f5b800;
+  --gold-hover: #eab308;
+  --gold-soft: rgba(245, 184, 0, 0.15);
 
-  // Elementos del DOM — Navegación y cabecera
-  const sidebar = document.getElementById("sidebar");
-  const sidebarBackdrop = document.getElementById("sidebarBackdrop");
-  const openMenuBtn = document.getElementById("openMenuBtn");
-  const closeMenuBtn = document.getElementById("closeMenuBtn");
-  const navItems = document.querySelectorAll(".nav-item");
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.15);
 
-  const viewTitle = document.getElementById("viewTitle");
-  const viewSubtitle = document.getElementById("viewSubtitle");
-  const viewActive = document.getElementById("view-personas-activas");
-  const viewEventos = document.getElementById("view-eventos");
-  const viewPending = document.getElementById("view-pending");
-  const pendingTitle = document.getElementById("pendingTitle");
-  const backToActiveBtn = document.getElementById("backToActiveBtn");
-  const btnOpenModal = document.getElementById("btnOpenModal");
-  const btnOpenEventModal = document.getElementById("btnOpenEventModal");
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.15);
 
-  // Elementos del DOM — Personas Activas
-  const countActive = document.getElementById("countActive");
-  const countRound = document.getElementById("countRound");
-  const countBreak = document.getElementById("countBreak");
-  const totalBadge = document.getElementById("totalBadge");
+  --radius: 14px;
+  --radius-sm: 10px;
+  --sidebar-width: 260px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
 
-  const emptyState = document.getElementById("emptyState");
-  const tableWrapper = document.getElementById("tableWrapper");
-  const personnelTableBody = document.getElementById("personnelTableBody");
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-  const assignModal = document.getElementById("assignModal");
-  const assignForm = document.getElementById("assignForm");
-  const closeModalBtn = document.getElementById("closeModalBtn");
-  const cancelModalBtn = document.getElementById("cancelModalBtn");
-  const inputStartTime = document.getElementById("inputStartTime");
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background-color: var(--bg-navy);
+  color: var(--text-primary);
+  line-height: 1.5;
+  min-height: 100vh;
+}
 
-  // Elementos del DOM — Eventos
-  const countPendingEvents = document.getElementById("countPendingEvents");
-  const countConfirmedEvents = document.getElementById("countConfirmedEvents");
-  const countCompletedEvents = document.getElementById("countCompletedEvents");
-  const tabCountPending = document.getElementById("tabCountPending");
-  const tabCountConfirmed = document.getElementById("tabCountConfirmed");
-  const tabCountCompleted = document.getElementById("tabCountCompleted");
-  const stageTabs = document.querySelectorAll(".stage-tab");
-  const eventsEmptyState = document.getElementById("eventsEmptyState");
-  const eventsGrid = document.getElementById("eventsGrid");
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
 
-  const eventModal = document.getElementById("eventModal");
-  const eventModalTitle = document.getElementById("eventModalTitle");
-  const eventForm = document.getElementById("eventForm");
-  const closeEventModalBtn = document.getElementById("closeEventModalBtn");
-  const cancelEventModalBtn = document.getElementById("cancelEventModalBtn");
-  const postSaveQuoteBanner = document.getElementById("postSaveQuoteBanner");
-  const btnCreateQuoteFromModal = document.getElementById("btnCreateQuoteFromModal");
+.hidden {
+  display: none !important;
+}
 
-  // Elementos del DOM — Presupuesto PNG
-  const quoteModal = document.getElementById("quoteModal");
-  const quoteEventSummary = document.getElementById("quoteEventSummary");
-  const closeQuoteModalBtn = document.getElementById("closeQuoteModalBtn");
-  const quoteCompanyName = document.getElementById("quoteCompanyName");
-  const quoteLogoInput = document.getElementById("quoteLogoInput");
-  const btnUseEmblem = document.getElementById("btnUseEmblem");
-  const btnAddQuoteItem = document.getElementById("btnAddQuoteItem");
-  const quoteItemsList = document.getElementById("quoteItemsList");
-  const quotePolicies = document.getElementById("quotePolicies");
-  const quoteItemCount = document.getElementById("quoteItemCount");
-  const quoteTotalUnits = document.getElementById("quoteTotalUnits");
-  const quoteGrandTotal = document.getElementById("quoteGrandTotal");
-  const btnSaveQuoteOnly = document.getElementById("btnSaveQuoteOnly");
-  const btnDownloadQuotePng = document.getElementById("btnDownloadQuotePng");
+.text-right {
+  text-align: right;
+}
 
-  // Estado inicial (inicia en 0 registros si no hay nada guardado)
-  let personnel = loadJson(STORAGE_KEY, []);
-  let events = loadJson(EVENTS_STORAGE_KEY, []);
-  let companyProfile = loadJson(COMPANY_STORAGE_KEY, {
-    name: "Seguridad de Eventos Margarita",
-    logoDataUrl: "",
-  });
+/* Layout principal */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
 
-  let currentStage = "por_concretar";
-  let lastSavedEventId = null;
-  let activeQuoteEventId = null;
-  let draftQuoteItems = [];
+/* Sidebar */
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  transition: transform 0.25s ease;
+}
 
-  function loadJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
-      return parsed ?? fallback;
-    } catch {
-      return fallback;
-    }
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 22px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.brand-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--cobalt), #1e40af);
+  border: 1px solid rgba(245, 184, 0, 0.55);
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 0.95rem;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-subtitle {
+  font-size: 0.75rem;
+  color: var(--gold);
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.nav-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-primary);
+}
+
+.nav-item.active {
+  background: var(--cobalt-soft);
+  border-color: rgba(37, 99, 235, 0.45);
+  color: var(--text-primary);
+}
+
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  flex-shrink: 0;
+}
+
+.nav-item.active .nav-dot {
+  background: var(--gold);
+  box-shadow: 0 0 8px rgba(245, 184, 0, 0.7);
+}
+
+.sidebar-footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-pill {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.live-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+}
+
+.phase-tag {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* Main area */
+.main-area {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 28px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(10, 17, 32, 0.85);
+  backdrop-filter: blur(8px);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.view-title {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.view-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.content {
+  padding: 24px 28px 40px;
+  max-width: 1320px;
+  width: 100%;
+}
+
+.view-section {
+  display: none;
+}
+
+.view-section.active {
+  display: block;
+}
+
+/* Botones */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid transparent;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.1s ease, border-color 0.18s ease;
+  white-space: nowrap;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn-sm {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
+
+.btn-gold {
+  background: var(--gold);
+  color: #0a1120;
+}
+
+.btn-gold:hover {
+  background: var(--gold-hover);
+}
+
+.btn-cobalt {
+  background: var(--cobalt);
+  color: #fff;
+}
+
+.btn-cobalt:hover {
+  background: var(--cobalt-hover);
+}
+
+.btn-ghost {
+  background: transparent;
+  border-color: var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.btn-ghost:hover {
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 1rem;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+.mobile-only {
+  display: none;
+}
+
+/* KPIs */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.kpi-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--success);
+  border-radius: var(--radius);
+  padding: 20px;
+}
+
+.kpi-card.kpi-cobalt {
+  border-top-color: var(--cobalt);
+}
+
+.kpi-card.kpi-gold {
+  border-top-color: var(--gold);
+}
+
+.kpi-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.kpi-value {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin: 8px 0 4px;
+  color: var(--text-primary);
+}
+
+.kpi-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* Tarjeta principal */
+.panel-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.panel-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.badge-counter {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--cobalt-soft);
+  color: #93c5fd;
+  border: 1px solid rgba(37, 99, 235, 0.35);
+}
+
+/* Pestañas de etapas de eventos */
+.stage-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stage-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--bg-navy);
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.stage-tab:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+}
+
+.stage-tab.active {
+  background: var(--cobalt-soft);
+  border-color: var(--cobalt);
+  color: var(--text-primary);
+}
+
+.tab-pill {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--gold);
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+}
+
+/* Estado vacío */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: rgba(10, 17, 32, 0.35);
+}
+
+.empty-icon {
+  font-size: 2rem;
+  margin-bottom: 10px;
+}
+
+.empty-state h3 {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.empty-state p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+/* Tabla */
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  min-width: 780px;
+}
+
+.data-table th {
+  text-align: left;
+  padding: 12px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.data-table td {
+  padding: 14px 10px;
+  border-bottom: 1px solid rgba(32, 49, 83, 0.65);
+  vertical-align: middle;
+}
+
+.data-table tbody tr:hover {
+  background: var(--bg-card-hover);
+}
+
+.person-name {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.status-activo {
+  background: var(--success-soft);
+  color: #4ade80;
+}
+
+.status-en_ronda {
+  background: var(--cobalt-soft);
+  color: #60a5fa;
+}
+
+.status-en_relevo {
+  background: var(--gold-soft);
+  color: var(--gold);
+}
+
+.row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.action-select {
+  background: var(--bg-navy);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.btn-remove {
+  background: var(--danger-soft);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-remove:hover {
+  background: rgba(239, 68, 68, 0.25);
+}
+
+/* Grid y tarjetas de eventos */
+.events-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 16px;
+}
+
+.event-card {
+  background: rgba(10, 17, 32, 0.55);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.event-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.event-title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.event-client {
+  font-size: 0.82rem;
+  color: var(--gold);
+  font-weight: 500;
+  margin-top: 2px;
+}
+
+.event-type-tag {
+  font-size: 0.74rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cobalt-soft);
+  color: #93c5fd;
+  white-space: nowrap;
+}
+
+.event-meta {
+  display: grid;
+  gap: 5px;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
+
+.event-notes {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  background: rgba(17, 28, 51, 0.7);
+  border-left: 2px solid var(--cobalt);
+  padding: 8px 10px;
+  border-radius: 0 6px 6px 0;
+}
+
+.event-stage-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.event-stage-bar label {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.event-card-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Módulo pendiente */
+.pending-card {
+  max-width: 560px;
+  margin: 40px auto;
+  text-align: center;
+  padding: 44px 28px;
+}
+
+.pending-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.pending-title {
+  font-size: 1.4rem;
+  margin-bottom: 10px;
+}
+
+.pending-text {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  margin-bottom: 24px;
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 9, 18, 0.78);
+  backdrop-filter: blur(4px);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  z-index: 60;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 600px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+
+.modal-card-wide {
+  max-width: 680px;
+}
+
+.modal-card-xl {
+  max-width: 960px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border-bottom: 1px solid var(--border);
+}
+
+.modal-header h2 {
+  font-size: 1.1rem;
+  margin-bottom: 2px;
+}
+
+.modal-header p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.modal-form {
+  padding: 22px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.form-span-2 {
+  grid-column: 1 / -1;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  background: var(--bg-navy);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  outline: none;
+  resize: vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  border-color: var(--cobalt);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+}
+
+.post-save-banner {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--gold-soft);
+  border: 1px solid rgba(245, 184, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.post-save-banner strong {
+  display: block;
+  font-size: 0.88rem;
+  color: var(--gold);
+}
+
+.post-save-banner span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* Constructor de presupuesto */
+.quote-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 0.85fr;
+  gap: 20px;
+  max-height: 78vh;
+  overflow-y: auto;
+}
+
+.quote-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.quote-block {
+  background: rgba(10, 17, 32, 0.45);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.quote-block h3 {
+  font-size: 0.92rem;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+}
+
+.quote-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.quote-block-head h3 {
+  margin-bottom: 0;
+}
+
+.logo-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.logo-row input[type="file"] {
+  flex: 1;
+  min-width: 180px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.quote-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.quote-item-row {
+  display: grid;
+  grid-template-columns: 2fr 0.8fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.quote-item-row input {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: var(--text-primary);
+  font-size: 0.84rem;
+  width: 100%;
+}
+
+.quote-summary-box {
+  background: rgba(10, 17, 32, 0.65);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: start;
+  position: sticky;
+  top: 0;
+}
+
+.quote-summary-box h3 {
+  font-size: 0.98rem;
+  color: var(--gold);
+}
+
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  font-size: 1rem;
+}
+
+.summary-total strong {
+  font-size: 1.35rem;
+  color: var(--gold);
+}
+
+.quote-export-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+/* Backdrop móvil */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 9, 18, 0.65);
+  z-index: 30;
+  display: none;
+}
+
+.sidebar-backdrop.open {
+  display: block;
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .sidebar {
+    transform: translateX(-100%);
   }
 
-  function savePersonnel() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(personnel));
+  .sidebar.open {
+    transform: translateX(0);
   }
 
-  function saveEvents() {
-    localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(events));
+  .main-area {
+    margin-left: 0;
   }
 
-  function saveCompanyProfile() {
-    localStorage.setItem(COMPANY_STORAGE_KEY, JSON.stringify(companyProfile));
+  .mobile-only {
+    display: grid;
   }
 
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text ?? "";
-    return div.innerHTML;
+  .topbar {
+    padding: 16px 18px;
   }
 
-  function getCurrentTimeHHMM() {
-    const now = new Date();
-    const hours = String(now.getHours()).padStart(2, "0");
-    const minutes = String(now.getMinutes()).padStart(2, "0");
-    return `${hours}:${minutes}`;
+  .content {
+    padding: 18px 18px 32px;
   }
 
-  // Navegación
-  function openSidebar() {
-    sidebar.classList.add("open");
-    sidebarBackdrop.classList.add("open");
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 820px) {
+  .quote-layout {
+    grid-template-columns: 1fr;
   }
 
-  function closeSidebar() {
-    sidebar.classList.remove("open");
-    sidebarBackdrop.classList.remove("open");
+  .quote-item-row {
+    grid-template-columns: 1fr 1fr;
   }
 
-  function switchSection(sectionKey) {
-    const meta = SECTION_META[sectionKey];
-    if (!meta) return;
+  .quote-item-row .q-desc {
+    grid-column: 1 / -1;
+  }
+}
 
-    navItems.forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.section === sectionKey);
-    });
-
-    viewTitle.textContent = meta.title;
-    viewSubtitle.textContent = meta.subtitle;
-
-    const isActiveView = sectionKey === "personas-activas";
-    const isEventsView = sectionKey === "eventos";
-
-    viewActive.classList.toggle("active", isActiveView);
-    viewEventos.classList.toggle("active", isEventsView);
-    viewPending.classList.toggle("active", !isActiveView && !isEventsView);
-
-    btnOpenModal.classList.toggle("hidden", !isActiveView);
-    btnOpenEventModal.classList.toggle("hidden", !isEventsView);
-
-    if (isEventsView) {
-      renderEvents();
-    }
-
-    closeSidebar();
+@media (max-width: 560px) {
+  .form-grid {
+    grid-template-columns: 1fr;
   }
 
-  // Modal Asignar Personal
-  function openModal() {
-    assignForm.reset();
-    inputStartTime.value = getCurrentTimeHHMM();
-    assignModal.classList.remove("hidden");
-    document.getElementById("inputName").focus();
+  .topbar {
+    flex-wrap: wrap;
   }
 
-  function closeModal() {
-    assignModal.classList.add("hidden");
+  .topbar-right {
+    width: 100%;
   }
 
-  // Renderizado — Personas Activas
-  function renderPersonnel() {
-    const activeCount = personnel.filter((p) => p.status === "activo").length;
-    const roundCount = personnel.filter((p) => p.status === "en_ronda").length;
-    const breakCount = personnel.filter((p) => p.status === "en_relevo").length;
-
-    countActive.textContent = activeCount;
-    countRound.textContent = roundCount;
-    countBreak.textContent = breakCount;
-    totalBadge.textContent =
-      personnel.length === 1
-        ? "1 registro"
-        : `${personnel.length} registros`;
-
-    if (personnel.length === 0) {
-      emptyState.classList.remove("hidden");
-      tableWrapper.classList.add("hidden");
-      personnelTableBody.innerHTML = "";
-      return;
-    }
-
-    emptyState.classList.add("hidden");
-    tableWrapper.classList.remove("hidden");
-
-    personnelTableBody.innerHTML = personnel
-      .map(
-        (person) => `
-        <tr>
-          <td class="person-name">${escapeHtml(person.name)}</td>
-          <td>${escapeHtml(person.role)}</td>
-          <td>${escapeHtml(person.event)}</td>
-          <td>${escapeHtml(person.zone)}</td>
-          <td>${escapeHtml(person.startTime)}</td>
-          <td>
-            <span class="status-badge status-${person.status}">
-              ${STATUS_LABELS[person.status] || "Activo"}
-            </span>
-          </td>
-          <td class="text-right">
-            <div class="row-actions">
-              <select
-                class="action-select"
-                data-action="change-status"
-                data-id="${person.id}"
-                aria-label="Cambiar estado de ${escapeHtml(person.name)}"
-              >
-                <option value="activo" ${person.status === "activo" ? "selected" : ""}>Activo</option>
-                <option value="en_ronda" ${person.status === "en_ronda" ? "selected" : ""}>En ronda</option>
-                <option value="en_relevo" ${person.status === "en_relevo" ? "selected" : ""}>En relevo / pausa</option>
-              </select>
-              <button
-                type="button"
-                class="btn-remove"
-                data-action="remove"
-                data-id="${person.id}"
-              >
-                Retirar
-              </button>
-            </div>
-          </td>
-        </tr>
-      `
-      )
-      .join("");
+  .topbar-right .btn {
+    width: 100%;
   }
-
-  // Modal y Renderizado — Eventos
-  function openEventModal(eventObj = null) {
-    eventForm.reset();
-    postSaveQuoteBanner.classList.add("hidden");
-    lastSavedEventId = null;
-
-    if (eventObj) {
-      eventModalTitle.textContent = "Editar evento";
-      eventForm.id.value = eventObj.id;
-      eventForm.name.value = eventObj.name;
-      eventForm.client.value = eventObj.client;
-      eventForm.eventType.value = eventObj.eventType;
-      eventForm.location.value = eventObj.location;
-      eventForm.date.value = eventObj.date;
-      eventForm.schedule.value = eventObj.schedule;
-      eventForm.notes.value = eventObj.notes || "";
-    } else {
-      eventModalTitle.textContent = "Nuevo evento";
-      eventForm.id.value = "";
-    }
-
-    eventModal.classList.remove("hidden");
-    document.getElementById("inputEventName").focus();
-  }
-
-  function closeEventModal() {
-    eventModal.classList.add("hidden");
-  }
-
-  function updateEventCounts() {
-    const pCount = events.filter((e) => e.stage === "por_concretar").length;
-    const cCount = events.filter((e) => e.stage === "concretado").length;
-    const rCount = events.filter((e) => e.stage === "realizado").length;
-
-    countPendingEvents.textContent = pCount;
-    countConfirmedEvents.textContent = cCount;
-    countCompletedEvents.textContent = rCount;
-
-    tabCountPending.textContent = pCount;
-    tabCountConfirmed.textContent = cCount;
-    tabCountCompleted.textContent = rCount;
-  }
-
-  function renderEvents() {
-    updateEventCounts();
-
-    stageTabs.forEach((tab) => {
-      tab.classList.toggle("active", tab.dataset.stage === currentStage);
-    });
-
-    const filtered = events.filter((e) => e.stage === currentStage);
-
-    if (filtered.length === 0) {
-      eventsEmptyState.classList.remove("hidden");
-      eventsGrid.classList.add("hidden");
-      eventsGrid.innerHTML = "";
-      return;
-    }
-
-    eventsEmptyState.classList.add("hidden");
-    eventsGrid.classList.remove("hidden");
-
-    eventsGrid.innerHTML = filtered
-      .map(
-        (ev) => `
-        <article class="event-card">
-          <div>
-            <div class="event-card-top">
-              <div>
-                <h3 class="event-title">${escapeHtml(ev.name)}</h3>
-                <p class="event-client">${escapeHtml(ev.client)}</p>
-              </div>
-              <span class="event-type-tag">${escapeHtml(ev.eventType)}</span>
-            </div>
-
-            <div class="event-meta" style="margin-top: 10px;">
-              <span>📍 ${escapeHtml(ev.location)}</span>
-              <span>📅 ${escapeHtml(ev.date)} • 🕒 ${escapeHtml(ev.schedule)}</span>
-            </div>
-
-            ${
-              ev.notes
-                ? `<p class="event-notes" style="margin-top: 10px;">${escapeHtml(ev.notes)}</p>`
-                : ""
-            }
-          </div>
-
-          <div>
-            <div class="event-stage-bar">
-              <label for="stage-${ev.id}">Etapa:</label>
-              <select
-                id="stage-${ev.id}"
-                class="action-select"
-                data-event-action="move-stage"
-                data-id="${ev.id}"
-              >
-                <option value="por_concretar" ${ev.stage === "por_concretar" ? "selected" : ""}>Por concretar</option>
-                <option value="concretado" ${ev.stage === "concretado" ? "selected" : ""}>Concretados</option>
-                <option value="realizado" ${ev.stage === "realizado" ? "selected" : ""}>Ya realizados</option>
-              </select>
-            </div>
-
-            <div class="event-card-actions" style="margin-top: 10px;">
-              <button
-                type="button"
-                class="btn btn-gold btn-sm"
-                data-event-action="open-quote"
-                data-id="${ev.id}"
-              >
-                Crear presupuesto
-              </button>
-              <button
-                type="button"
-                class="btn btn-ghost btn-sm"
-                data-event-action="edit"
-                data-id="${ev.id}"
-              >
-                Editar
-              </button>
-              <button
-                type="button"
-                class="btn-remove"
-                data-event-action="delete"
-                data-id="${ev.id}"
-              >
-                Eliminar
-              </button>
-            </div>
-          </div>
-        </article>
-      `
-      )
-      .join("");
-  }
-
-  // Presupuesto Exportable PNG
-  function openQuoteModal(eventId) {
-    const ev = events.find((e) => e.id === eventId);
-    if (!ev) return;
-
-    activeQuoteEventId = ev.id;
-    const savedQuote = ev.quote || {
-      items: [{ id: "item-1", description: "", qty: 1, rate: 0 }],
-      policies: DEFAULT_POLICIES,
-    };
-
-    draftQuoteItems =
-      savedQuote.items && savedQuote.items.length > 0
-        ? savedQuote.items.map((it) => ({ ...it }))
-        : [{ id: "item-1", description: "", qty: 1, rate: 0 }];
-
-    quoteCompanyName.value = companyProfile.name || "";
-    quoteLogoInput.value = "";
-    quotePolicies.value = savedQuote.policies ?? DEFAULT_POLICIES;
-    quoteEventSummary.textContent = `Evento: ${ev.name} — Cliente: ${ev.client} (${ev.location})`;
-
-    renderQuoteItems();
-    quoteModal.classList.remove("hidden");
-  }
-
-  function closeQuoteModal() {
-    quoteModal.classList.add("hidden");
-    activeQuoteEventId = null;
-  }
-
-  function computeQuoteTotals() {
-    let units = 0;
-    let total = 0;
-
-    draftQuoteItems.forEach((item) => {
-      const q = Math.max(0, Number(item.qty) || 0);
-      const r = Math.max(0, Number(item.rate) || 0);
-      units += q;
-      total += q * r;
-    });
-
-    quoteItemCount.textContent = draftQuoteItems.length;
-    quoteTotalUnits.textContent = units;
-    quoteGrandTotal.textContent = `$${total.toFixed(2)}`;
-    return { units, total };
-  }
-
-  function renderQuoteItems() {
-    quoteItemsList.innerHTML = draftQuoteItems
-      .map(
-        (item, idx) => `
-        <div class="quote-item-row" data-idx="${idx}">
-          <input
-            type="text"
-            class="q-desc"
-            placeholder="Cobertura, personal o equipo (Ej. Oficial de seguridad)"
-            value="${escapeHtml(item.description)}"
-          />
-          <input
-            type="number"
-            class="q-qty"
-            min="1"
-            step="1"
-            placeholder="Cant."
-            value="${item.qty}"
-          />
-          <input
-            type="number"
-            class="q-rate"
-            min="0"
-            step="0.01"
-            placeholder="Tarifa ($)"
-            value="${item.rate}"
-          />
-          <button
-            type="button"
-            class="btn-remove q-del"
-            title="Quitar ítem"
-          >
-            ✕
-          </button>
-        </div>
-      `
-      )
-      .join("");
-
-    computeQuoteTotals();
-  }
-
-  function persistQuoteToEvent(showToast = false) {
-    const ev = events.find((e) => e.id === activeQuoteEventId);
-    if (!ev) return;
-
-    companyProfile.name =
-      quoteCompanyName.value.trim() || "Seguridad de Eventos Margarita";
-    saveCompanyProfile();
-
-    ev.quote = {
-      items: draftQuoteItems.map((it) => ({
-        id: it.id,
-        description: it.description.trim(),
-        qty: Math.max(1, Number(it.qty) || 1),
-        rate: Math.max(0, Number(it.rate) || 0),
-      })),
-      policies: quotePolicies.value,
-      updatedAt: new Date().toISOString(),
-    };
-
-    saveEvents();
-    if (showToast) {
-      alert("Presupuesto guardado en el evento.");
-    }
-  }
-
-  function drawEmblemOnCanvas(ctx, x, y, size) {
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x + size / 2, y);
-    ctx.lineTo(x + size, y + size * 0.22);
-    ctx.lineTo(x + size * 0.88, y + size * 0.72);
-    ctx.lineTo(x + size / 2, y + size);
-    ctx.lineTo(x + size * 0.12, y + size * 0.72);
-    ctx.lineTo(x, y + size * 0.22);
-    ctx.closePath();
-    ctx.fillStyle = "#1d4ed8";
-    ctx.fill();
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = "#f5b800";
-    ctx.stroke();
-
-    ctx.fillStyle = "#f5b800";
-    ctx.font = `bold ${Math.round(size * 0.34)}px Inter, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("SM", x + size / 2, y + size * 0.52);
-    ctx.restore();
-  }
-
-  function wrapLines(ctx, text, maxWidth) {
-    const paragraphs = String(text || "").split("\n");
-    const lines = [];
-
-    paragraphs.forEach((para) => {
-      const words = para.split(/\s+/).filter(Boolean);
-      if (words.length === 0) {
-        lines.push("");
-        return;
-      }
-      let current = words[0];
-      for (let i = 1; i < words.length; i++) {
-        const test = `${current} ${words[i]}`;
-        if (ctx.measureText(test).width <= maxWidth) {
-          current = test;
-        } else {
-          lines.push(current);
-          current = words[i];
-        }
-      }
-      lines.push(current);
-    });
-
-    return lines;
-  }
-
-  function exportQuoteAsPng() {
-    const ev = events.find((e) => e.id === activeQuoteEventId);
-    if (!ev) return;
-
-    persistQuoteToEvent(false);
-
-    const width = 1080;
-    const height = 1350;
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const ctx = canvas.getContext("2d");
-
-    ctx.fillStyle = "#0a1120";
-    ctx.fillRect(0, 0, width, height);
-
-    ctx.fillStyle = "#111c33";
-    ctx.fillRect(40, 40, width - 80, height - 80);
-    ctx.strokeStyle = "#2563eb";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(40, 40, width - 80, height - 80);
-
-    const renderBody = (logoImg) => {
-      let y = 76;
-
-      if (logoImg) {
-        ctx.drawImage(logoImg, 72, y - 6, 72, 72);
-      } else {
-        drawEmblemOnCanvas(ctx, 72, y - 6, 72);
-      }
-
-      ctx.fillStyle = "#f1f5f9";
-      ctx.font = "bold 28px Inter, sans-serif";
-      ctx.textAlign = "left";
-      ctx.fillText(
-        companyProfile.name || "Seguridad de Eventos Margarita",
-        164,
-        y + 22
-      );
-
-      ctx.fillStyle = "#f5b800";
-      ctx.font = "600 15px Inter, sans-serif";
-      ctx.fillText("PRESUPUESTO DE SERVICIO DE SEGURIDAD", 164, y + 48);
-
-      y += 100;
-      ctx.strokeStyle = "#203153";
-      ctx.beginPath();
-      ctx.moveTo(72, y);
-      ctx.lineTo(width - 72, y);
-      ctx.stroke();
-
-      y += 34;
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "600 14px Inter, sans-serif";
-      ctx.fillText("DETALLES DEL EVENTO", 72, y);
-
-      y += 28;
-      ctx.fillStyle = "#f1f5f9";
-      ctx.font = "bold 20px Inter, sans-serif";
-      ctx.fillText(`${ev.name} (${ev.eventType})`, 72, y);
-
-      y += 28;
-      ctx.fillStyle = "#cbd5e1";
-      ctx.font = "16px Inter, sans-serif";
-      ctx.fillText(`Cliente: ${ev.client}`, 72, y);
-
-      y += 26;
-      ctx.fillText(
-        `Ubicación: ${ev.location}  |  Fecha: ${ev.date}  |  Horario: ${ev.schedule}`,
-        72,
-        y
-      );
-
-      y += 44;
-      ctx.fillStyle = "#162441";
-      ctx.fillRect(72, y, width - 144, 42);
-      ctx.fillStyle = "#f5b800";
-      ctx.font = "bold 14px Inter, sans-serif";
-      ctx.fillText("DESCRIPCIÓN / COBERTURA", 88, y + 26);
-      ctx.fillText("CANT.", 660, y + 26);
-      ctx.fillText("TARIFA", 760, y + 26);
-      ctx.fillText("SUBTOTAL", 875, y + 26);
-
-      y += 42;
-      let grandTotal = 0;
-      ctx.font = "15px Inter, sans-serif";
-
-      (ev.quote?.items || []).forEach((item) => {
-        const qty = Number(item.qty) || 0;
-        const rate = Number(item.rate) || 0;
-        const sub = qty * rate;
-        grandTotal += sub;
-
-        y += 34;
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fillText(item.description || "Servicio de seguridad", 88, y);
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillText(String(qty), 665, y);
-        ctx.fillText(`$${rate.toFixed(2)}`, 760, y);
-        ctx.fillStyle = "#f1f5f9";
-        ctx.fillText(`$${sub.toFixed(2)}`, 875, y);
-
-        ctx.strokeStyle = "rgba(32, 49, 83, 0.7)";
-        ctx.beginPath();
-        ctx.moveTo(72, y + 12);
-        ctx.lineTo(width - 72, y + 12);
-        ctx.stroke();
-      });
-
-      y += 44;
-      ctx.fillStyle = "rgba(245, 184, 0, 0.14)";
-      ctx.fillRect(620, y - 24, width - 692, 50);
-      ctx.fillStyle = "#f5b800";
-      ctx.font = "bold 20px Inter, sans-serif";
-      ctx.fillText("TOTAL ESTIMADO:", 640, y + 8);
-      ctx.textAlign = "right";
-      ctx.fillText(`$${grandTotal.toFixed(2)}`, width - 88, y + 8);
-      ctx.textAlign = "left";
-
-      y += 72;
-      ctx.fillStyle = "#f5b800";
-      ctx.font = "bold 15px Inter, sans-serif";
-      ctx.fillText("POLÍTICAS Y REGLAS DEL SERVICIO", 72, y);
-
-      y += 26;
-      ctx.fillStyle = "#94a3b8";
-      ctx.font = "14px Inter, sans-serif";
-      const policyLines = wrapLines(
-        ctx,
-        ev.quote?.policies || DEFAULT_POLICIES,
-        width - 144
-      );
-      policyLines.forEach((line) => {
-        if (y > height - 80) return;
-        ctx.fillText(line, 72, y);
-        y += 22;
-      });
-
-      const link = document.createElement("a");
-      const safeName = (ev.name || "presupuesto")
-        .toLowerCase()
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
-      link.download = `presupuesto-${safeName || "evento"}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    };
-
-    if (companyProfile.logoDataUrl) {
-      const img = new Image();
-      img.onload = () => renderBody(img);
-      img.onerror = () => renderBody(null);
-      img.src = companyProfile.logoDataUrl;
-    } else {
-      renderBody(null);
-    }
-  }
-
-  // Listeners — Navegación y menú móvil
-  openMenuBtn.addEventListener("click", openSidebar);
-  closeMenuBtn.addEventListener("click", closeSidebar);
-  sidebarBackdrop.addEventListener("click", closeSidebar);
-
-  navItems.forEach((btn) => {
-    btn.addEventListener("click", () => switchSection(btn.dataset.section));
-  });
-
-  backToActiveBtn.addEventListener("click", () =>
-    switchSection("personas-activas")
-  );
-
-  // Listeners — Personas Activas
-  btnOpenModal.addEventListener("click", openModal);
-  closeModalBtn.addEventListener("click", closeModal);
-  cancelModalBtn.addEventListener("click", closeModal);
-
-  assignModal.addEventListener("click", (event) => {
-    if (event.target === assignModal) closeModal();
-  });
-
-  assignForm.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const newPerson = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      name: assignForm.name.value.trim(),
-      role: assignForm.role.value.trim(),
-      event: assignForm.event.value.trim(),
-      zone: assignForm.zone.value.trim(),
-      startTime: assignForm.startTime.value,
-      status: assignForm.status.value,
-    };
-
-    if (
-      !newPerson.name ||
-      !newPerson.role ||
-      !newPerson.event ||
-      !newPerson.zone
-    ) {
-      return;
-    }
-
-    personnel.unshift(newPerson);
-    savePersonnel();
-    renderPersonnel();
-    closeModal();
-  });
-
-  personnelTableBody.addEventListener("change", (event) => {
-    const target = event.target;
-    if (target.dataset.action !== "change-status") return;
-
-    const id = target.dataset.id;
-    const item = personnel.find((p) => p.id === id);
-    if (!item) return;
-
-    item.status = target.value;
-    savePersonnel();
-    renderPersonnel();
-  });
-
-  personnelTableBody.addEventListener("click", (event) => {
-    const target = event.target;
-    if (target.dataset.action !== "remove") return;
-
-    const id = target.dataset.id;
-    personnel = personnel.filter((p) => p.id !== id);
-    savePersonnel();
-    renderPersonnel();
-  });
-
-  // Listeners — Eventos
-  btnOpenEventModal.addEventListener("click", () => openEventModal(null));
-  closeEventModalBtn.addEventListener("click", closeEventModal);
-  cancelEventModalBtn.addEventListener("click", closeEventModal);
-
-  eventModal.addEventListener("click", (e) => {
-    if (e.target === eventModal) closeEventModal();
-  });
-
-  stageTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      currentStage = tab.dataset.stage;
-      renderEvents();
-    });
-  });
-
-  eventForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const editId = eventForm.id.value;
-
-    const payload = {
-      name: eventForm.name.value.trim(),
-      client: eventForm.client.value.trim(),
-      eventType: eventForm.eventType.value.trim(),
-      location: eventForm.location.value.trim(),
-      date: eventForm.date.value,
-      schedule: eventForm.schedule.value.trim(),
-      notes: eventForm.notes.value.trim(),
-      stage: "por_concretar",
-    };
-
-    if (
-      !payload.name ||
-      !payload.client ||
-      !payload.eventType ||
-      !payload.location ||
-      !payload.date ||
-      !payload.schedule
-    ) {
-      return;
-    }
-
-    if (editId) {
-      const idx = events.findIndex((item) => item.id === editId);
-      if (idx !== -1) {
-        events[idx] = { ...events[idx], ...payload };
-        lastSavedEventId = events[idx].id;
-      }
-    } else {
-      const created = {
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        ...payload,
-        quote: {
-          items: [{ id: "item-1", description: "", qty: 1, rate: 0 }],
-          policies: DEFAULT_POLICIES,
-        },
-      };
-      events.unshift(created);
-      lastSavedEventId = created.id;
-    }
-
-    currentStage = "por_concretar";
-    saveEvents();
-    renderEvents();
-    postSaveQuoteBanner.classList.remove("hidden");
-  });
-
-  btnCreateQuoteFromModal.addEventListener("click", () => {
-    const targetId = lastSavedEventId;
-    closeEventModal();
-    if (targetId) openQuoteModal(targetId);
-  });
-
-  eventsGrid.addEventListener("change", (e) => {
-    const target = e.target;
-    if (target.dataset.eventAction !== "move-stage") return;
-    const ev = events.find((item) => item.id === target.dataset.id);
-    if (!ev) return;
-    ev.stage = target.value;
-    saveEvents();
-    renderEvents();
-  });
-
-  eventsGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-event-action]");
-    if (!btn) return;
-    const id = btn.dataset.id;
-    const action = btn.dataset.eventAction;
-
-    if (action === "open-quote") {
-      openQuoteModal(id);
-    } else if (action === "edit") {
-      const ev = events.find((item) => item.id === id);
-      if (ev) openEventModal(ev);
-    } else if (action === "delete") {
-      events = events.filter((item) => item.id !== id);
-      saveEvents();
-      renderEvents();
-    }
-  });
-
-  // Listeners — Presupuesto PNG
-  closeQuoteModalBtn.addEventListener("click", closeQuoteModal);
-  quoteModal.addEventListener("click", (e) => {
-    if (e.target === quoteModal) closeQuoteModal();
-  });
-
-  quoteLogoInput.addEventListener("change", (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      companyProfile.logoDataUrl = String(reader.result || "");
-      saveCompanyProfile();
-    };
-    reader.readAsDataURL(file);
-  });
-
-  btnUseEmblem.addEventListener("click", () => {
-    companyProfile.logoDataUrl = "";
-    quoteLogoInput.value = "";
-    saveCompanyProfile();
-  });
-
-  btnAddQuoteItem.addEventListener("click", () => {
-    draftQuoteItems.push({
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-      description: "",
-      qty: 1,
-      rate: 0,
-    });
-    renderQuoteItems();
-  });
-
-  quoteItemsList.addEventListener("input", (e) => {
-    const row = e.target.closest(".quote-item-row");
-    if (!row) return;
-    const idx = Number(row.dataset.idx);
-    const item = draftQuoteItems[idx];
-    if (!item) return;
-
-    if (e.target.classList.contains("q-desc")) item.description = e.target.value;
-    if (e.target.classList.contains("q-qty")) item.qty = e.target.value;
-    if (e.target.classList.contains("q-rate")) item.rate = e.target.value;
-
-    computeQuoteTotals();
-  });
-
-  quoteItemsList.addEventListener("click", (e) => {
-    if (!e.target.classList.contains("q-del")) return;
-    const row = e.target.closest(".quote-item-row");
-    if (!row) return;
-    const idx = Number(row.dataset.idx);
-    draftQuoteItems.splice(idx, 1);
-    if (draftQuoteItems.length === 0) {
-      draftQuoteItems.push({ id: "item-1", description: "", qty: 1, rate: 0 });
-    }
-    renderQuoteItems();
-  });
-
-  btnSaveQuoteOnly.addEventListener("click", () => persistQuoteToEvent(true));
-  btnDownloadQuotePng.addEventListener("click", exportQuoteAsPng);
-
-  // Render inicial
-  renderPersonnel();
-  renderEvents();
-})();
+}
