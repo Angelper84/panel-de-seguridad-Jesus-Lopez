@@ -15,7 +15,7 @@
 <body>
   <div class="app-shell">
     <!-- Backdrop para menú móvil -->
-    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
 
     <!-- Barra lateral -->
     <aside id="sidebar" class="sidebar" aria-label="Navegación principal">
@@ -25,41 +25,41 @@
           <span class="brand-title">Seguridad Margarita</span>
           <span class="brand-subtitle">Control Operativo</span>
         </div>
-        <button id="closeMenuBtn" class="icon-btn mobile-only" aria-label="Cerrar menú">
+        <button type="button" id="closeMenuBtn" class="icon-btn mobile-only" aria-label="Cerrar menú">
           ✕
         </button>
       </div>
 
       <nav class="nav-list">
-        <button class="nav-item active" data-section="personas-activas">
+        <button type="button" class="nav-item active" data-section="personas-activas">
           <span class="nav-dot"></span>
           <span>Personas Activas</span>
         </button>
-        <button class="nav-item" data-section="eventos">
+        <button type="button" class="nav-item" data-section="eventos">
           <span class="nav-dot"></span>
           <span>Eventos</span>
         </button>
-        <button class="nav-item" data-section="empleados">
+        <button type="button" class="nav-item" data-section="empleados">
           <span class="nav-dot"></span>
           <span>Empleados</span>
         </button>
-        <button class="nav-item" data-section="horarios">
+        <button type="button" class="nav-item" data-section="horarios">
           <span class="nav-dot"></span>
           <span>Horarios</span>
         </button>
-        <button class="nav-item" data-section="nomina">
+        <button type="button" class="nav-item" data-section="nomina">
           <span class="nav-dot"></span>
           <span>Nómina</span>
         </button>
-        <button class="nav-item" data-section="gastos-operativos">
+        <button type="button" class="nav-item" data-section="gastos-operativos">
           <span class="nav-dot"></span>
           <span>Gastos Operativos</span>
         </button>
-        <button class="nav-item" data-section="pedidos">
+        <button type="button" class="nav-item" data-section="pedidos">
           <span class="nav-dot"></span>
           <span>Pedidos</span>
         </button>
-        <button class="nav-item" data-section="mapa-rondas-qr">
+        <button type="button" class="nav-item" data-section="mapa-rondas-qr">
           <span class="nav-dot"></span>
           <span>Mapa y Rondas QR</span>
         </button>
@@ -70,7 +70,7 @@
           <span class="live-indicator"></span>
           <span>Guardado local activo</span>
         </div>
-        <small class="phase-tag">Fase 1 • v1.1</small>
+        <small class="phase-tag">Modo Ejecutivo • Nueva Esparta</small>
       </div>
     </aside>
 
@@ -78,22 +78,19 @@
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="openMenuBtn" class="icon-btn mobile-only" aria-label="Abrir menú">
+          <button type="button" id="openMenuBtn" class="icon-btn mobile-only" aria-label="Abrir menú">
             ☰
           </button>
           <div>
             <h1 id="viewTitle" class="view-title">Personas Activas</h1>
             <p id="viewSubtitle" class="view-subtitle">
-              Despliegue en tiempo real • Nueva Esparta
+              Despliegue en tiempo real • Margarita, Venezuela
             </p>
           </div>
         </div>
         <div class="topbar-right">
-          <button id="btnOpenModal" class="btn btn-gold">
+          <button type="button" id="btnOpenModal" class="btn btn-gold">
             + Asignar personal
-          </button>
-          <button id="btnOpenEventModal" class="btn btn-gold hidden">
-            + Nuevo evento
           </button>
         </div>
       </header>
@@ -101,7 +98,6 @@
       <main class="content">
         <!-- Vista: Personas Activas -->
         <section id="view-personas-activas" class="view-section active">
-          <!-- Contadores KPI -->
           <div class="kpi-grid">
             <article class="kpi-card">
               <div class="kpi-label">Personal Activo</div>
@@ -122,13 +118,12 @@
             </article>
           </div>
 
-          <!-- Lista / Tabla de personal -->
           <section class="panel-card">
             <div class="panel-header">
               <div>
                 <h2 class="panel-title">Despliegue actual</h2>
                 <p class="panel-subtitle">
-                  Gestiona el estado de cada efectivo o retíralo del servicio.
+                  Cambia el estado de cada efectivo o retíralo del servicio.
                 </p>
               </div>
               <div class="panel-actions">
@@ -164,72 +159,15 @@
           </section>
         </section>
 
-        <!-- Vista: Eventos -->
-        <section id="view-eventos" class="view-section">
-          <div class="kpi-grid">
-            <article class="kpi-card kpi-gold">
-              <div class="kpi-label">Por concretar</div>
-              <div id="countPendingEvents" class="kpi-value">0</div>
-              <div class="kpi-meta">Cotización o negociación</div>
-            </article>
-
-            <article class="kpi-card kpi-cobalt">
-              <div class="kpi-label">Concretados</div>
-              <div id="countConfirmedEvents" class="kpi-value">0</div>
-              <div class="kpi-meta">Aprobados y programados</div>
-            </article>
-
-            <article class="kpi-card">
-              <div class="kpi-label">Ya realizados</div>
-              <div id="countCompletedEvents" class="kpi-value">0</div>
-              <div class="kpi-meta">Operativos cerrados</div>
-            </article>
-          </div>
-
-          <section class="panel-card">
-            <div class="panel-header">
-              <div>
-                <h2 class="panel-title">Cartera de eventos</h2>
-                <p class="panel-subtitle">
-                  Filtra por etapa, mueve eventos de estado o genera su presupuesto en PNG.
-                </p>
-              </div>
-              <div class="stage-tabs" role="tablist" aria-label="Etapas de eventos">
-                <button type="button" class="stage-tab active" data-stage="por_concretar">
-                  Por concretar <span id="tabCountPending" class="tab-pill">0</span>
-                </button>
-                <button type="button" class="stage-tab" data-stage="concretado">
-                  Concretados <span id="tabCountConfirmed" class="tab-pill">0</span>
-                </button>
-                <button type="button" class="stage-tab" data-stage="realizado">
-                  Ya realizados <span id="tabCountCompleted" class="tab-pill">0</span>
-                </button>
-              </div>
-            </div>
-
-            <div id="eventsEmptyState" class="empty-state">
-              <div class="empty-icon">📋</div>
-              <h3>Sin eventos en esta etapa</h3>
-              <p>
-                Aún no hay eventos registrados aquí. Usa <strong>“+ Nuevo evento”</strong>
-                para crear uno o cambia de etapa.
-              </p>
-            </div>
-
-            <div id="eventsGrid" class="events-grid hidden"></div>
-          </section>
-        </section>
-
-        <!-- Vista genérica: Módulo pendiente -->
+        <!-- Vista genérica: Módulo pendiente / Próximamente -->
         <section id="view-pending" class="view-section">
           <div class="panel-card pending-card">
-            <div class="pending-badge">Fase siguiente</div>
+            <div id="pendingBadge" class="pending-badge">Módulo pendiente</div>
             <h2 id="pendingTitle" class="pending-title">Módulo pendiente</h2>
-            <p class="pending-text">
-              Esta sección está reservada en la arquitectura del sistema y se
-              habilitará en una próxima fase de desarrollo.
+            <p id="pendingDescription" class="pending-text">
+              Esta sección estará disponible en una próxima etapa de desarrollo.
             </p>
-            <button id="backToActiveBtn" class="btn btn-cobalt">
+            <button type="button" id="backToActiveBtn" class="btn btn-cobalt">
               Volver a Personas Activas
             </button>
           </div>
@@ -239,14 +177,20 @@
   </div>
 
   <!-- Modal para asignar personal -->
-  <div id="assignModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div
+    id="assignModal"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
     <div class="modal-card">
       <div class="modal-header">
         <div>
           <h2 id="modalTitle">Asignar personal</h2>
           <p>Registra un efectivo en el despliegue operativo.</p>
         </div>
-        <button id="closeModalBtn" class="icon-btn" aria-label="Cerrar modal">✕</button>
+        <button type="button" id="closeModalBtn" class="icon-btn" aria-label="Cerrar modal">✕</button>
       </div>
 
       <form id="assignForm" class="modal-form">
@@ -324,154 +268,6 @@
           </button>
         </div>
       </form>
-    </div>
-  </div>
-
-  <!-- Modal Crear / Editar Evento -->
-  <div id="eventModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="eventModalTitle">
-    <div class="modal-card modal-card-wide">
-      <div class="modal-header">
-        <div>
-          <h2 id="eventModalTitle">Nuevo evento</h2>
-          <p>Al guardar queda registrado en “Por concretar”.</p>
-        </div>
-        <button id="closeEventModalBtn" class="icon-btn" aria-label="Cerrar modal">✕</button>
-      </div>
-
-      <form id="eventForm" class="modal-form">
-        <input type="hidden" id="eventEditId" name="id" />
-        <div class="form-grid">
-          <div class="form-group">
-            <label for="inputEventName">Nombre del evento</label>
-            <input id="inputEventName" name="name" type="text" placeholder="Ej. Gala Anual Hotel Costa" required />
-          </div>
-
-          <div class="form-group">
-            <label for="inputEventClient">Cliente</label>
-            <input id="inputEventClient" name="client" type="text" placeholder="Ej. Inversiones Costa Azul C.A." required />
-          </div>
-
-          <div class="form-group">
-            <label for="inputEventType">Tipo de evento</label>
-            <input id="inputEventType" name="eventType" type="text" placeholder="Ej. Corporativo, Concierto, Boda, Deportivo" required />
-          </div>
-
-          <div class="form-group">
-            <label for="inputEventLocation">Ubicación</label>
-            <input id="inputEventLocation" name="location" type="text" placeholder="Ej. Pampatar, Nueva Esparta" required />
-          </div>
-
-          <div class="form-group">
-            <label for="inputEventDate">Fecha</label>
-            <input id="inputEventDate" name="date" type="date" required />
-          </div>
-
-          <div class="form-group">
-            <label for="inputEventSchedule">Horario</label>
-            <input id="inputEventSchedule" name="schedule" type="text" placeholder="Ej. 18:00 a 02:00" required />
-          </div>
-
-          <div class="form-group form-span-2">
-            <label for="inputEventNotes">Notas operativas</label>
-            <textarea id="inputEventNotes" name="notes" rows="3" placeholder="Accesos, aforo estimado, requerimientos especiales..."></textarea>
-          </div>
-        </div>
-
-        <div id="postSaveQuoteBanner" class="post-save-banner hidden">
-          <div>
-            <strong>Evento guardado en “Por concretar”.</strong>
-            <span>¿Deseas emitir su propuesta económica ahora?</span>
-          </div>
-          <button type="button" id="btnCreateQuoteFromModal" class="btn btn-gold">
-            Crear presupuesto
-          </button>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" id="cancelEventModalBtn" class="btn btn-ghost">Cancelar</button>
-          <button type="submit" class="btn btn-cobalt">Guardar evento</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal Presupuesto Exportable PNG -->
-  <div id="quoteModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="quoteModalTitle">
-    <div class="modal-card modal-card-xl">
-      <div class="modal-header">
-        <div>
-          <h2 id="quoteModalTitle">Crear presupuesto</h2>
-          <p id="quoteEventSummary">Configura empresa, ítems de cobertura y políticas para exportar en PNG.</p>
-        </div>
-        <button id="closeQuoteModalBtn" class="icon-btn" aria-label="Cerrar presupuesto">✕</button>
-      </div>
-
-      <div class="modal-form quote-layout">
-        <div class="quote-controls">
-          <div class="quote-block">
-            <h3>1. Identidad de la empresa</h3>
-            <div class="form-grid">
-              <div class="form-group form-span-2">
-                <label for="quoteCompanyName">Nombre de la empresa de seguridad</label>
-                <input id="quoteCompanyName" type="text" placeholder="Ej. Seguridad Integral Margarita C.A." />
-              </div>
-
-              <div class="form-group form-span-2">
-                <label for="quoteLogoInput">Logo (imagen opcional o emblema)</label>
-                <div class="logo-row">
-                  <input id="quoteLogoInput" type="file" accept="image/*" />
-                  <button type="button" id="btnUseEmblem" class="btn btn-ghost btn-sm">
-                    Usar emblema
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="quote-block">
-            <div class="quote-block-head">
-              <h3>2. Cobertura, personal y equipos</h3>
-              <button type="button" id="btnAddQuoteItem" class="btn btn-cobalt btn-sm">
-                + Agregar ítem
-              </button>
-            </div>
-            <div id="quoteItemsList" class="quote-items-list"></div>
-          </div>
-
-          <div class="quote-block">
-            <h3>3. Políticas y reglas del servicio</h3>
-            <div class="form-group">
-              <label for="quotePolicies">Condiciones, cobertura y normas operativas</label>
-              <textarea id="quotePolicies" rows="4" placeholder="Escribe las condiciones del servicio..."></textarea>
-            </div>
-          </div>
-        </div>
-
-        <aside class="quote-summary-box">
-          <h3>Resumen financiero</h3>
-          <div class="summary-row">
-            <span>Ítems incluidos</span>
-            <strong id="quoteItemCount">0</strong>
-          </div>
-          <div class="summary-row">
-            <span>Unidades totales</span>
-            <strong id="quoteTotalUnits">0</strong>
-          </div>
-          <div class="summary-total">
-            <span>Total estimado</span>
-            <strong id="quoteGrandTotal">$0.00</strong>
-          </div>
-
-          <div class="quote-export-actions">
-            <button type="button" id="btnSaveQuoteOnly" class="btn btn-ghost">
-              Guardar borrador
-            </button>
-            <button type="button" id="btnDownloadQuotePng" class="btn btn-gold">
-              Descargar PNG
-            </button>
-          </div>
-        </aside>
-      </div>
     </div>
   </div>
 
